@@ -60,3 +60,29 @@ def count_solutions(board, limit=2):
         if total >= limit:
             break
     return total
+
+
+def solve_with_trace(board):
+    """Same algorithm as solve(), but it also records every step (for the animation).
+    Works on a copy. Returns (solved_board or None, trace).
+    trace entries: {"phase": "try",  "cell": (r, c), "value": v}   a value was placed
+                   {"phase": "undo", "cell": (r, c), "value": v}   it failed, removed (backtrack)"""
+    b = board.copy()
+    trace = []
+
+    def rec():
+        cell, candidates = find_best_cell(b)
+        if cell is None:
+            return True
+        r, c = cell
+        for v in candidates:
+            b.set(r, c, v)
+            trace.append({"phase": "try", "cell": cell, "value": v})
+            if rec():
+                return True
+            b.set(r, c, 0)
+            trace.append({"phase": "undo", "cell": cell, "value": v})
+        return False
+
+    ok = rec()
+    return (b if ok else None), trace

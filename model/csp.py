@@ -124,6 +124,9 @@ def search(domains, trace):
             result = search(new_domains, trace)
             if result is not None:
                 return result
+        # this guess failed: record a backtrack so the GUI can undo the branch
+        trace.append({"xi": cell, "xj": cell, "removed": [],
+                      "new_domain": [], "phase": "backtrack"})
     return None
 
 
